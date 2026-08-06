@@ -12,3 +12,8 @@ func TestDefaultDebugDoesNotFormat(t *testing.T) {
 	Logger = nil
 	Debug(panicStringer{})
 }
+
+func TestInitializedDefaultDebugDoesNotFormat(t *testing.T) {
+	Logger = &defaultLogger{}
+	Debug(panicStringer{})
+}
