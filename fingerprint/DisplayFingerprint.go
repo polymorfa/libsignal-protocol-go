@@ -3,7 +3,7 @@ package fingerprint
 import (
 	"fmt"
 
-	"go.mau.fi/libsignal/util/bytehelper"
+	"github.com/polymorfa/libsignal-protocol-go/util/bytehelper"
 )
 
 // NewDisplay will return a new displayable fingerprint.

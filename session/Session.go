@@ -5,17 +5,17 @@ import (
 	"context"
 	"fmt"
 
-	"go.mau.fi/libsignal/ecc"
-	"go.mau.fi/libsignal/keys/prekey"
-	"go.mau.fi/libsignal/logger"
-	"go.mau.fi/libsignal/protocol"
-	"go.mau.fi/libsignal/ratchet"
-	"go.mau.fi/libsignal/serialize"
-	"go.mau.fi/libsignal/signalerror"
-	"go.mau.fi/libsignal/state/record"
-	"go.mau.fi/libsignal/state/store"
-	"go.mau.fi/libsignal/util/medium"
-	"go.mau.fi/libsignal/util/optional"
+	"github.com/polymorfa/libsignal-protocol-go/ecc"
+	"github.com/polymorfa/libsignal-protocol-go/keys/prekey"
+	"github.com/polymorfa/libsignal-protocol-go/logger"
+	"github.com/polymorfa/libsignal-protocol-go/protocol"
+	"github.com/polymorfa/libsignal-protocol-go/ratchet"
+	"github.com/polymorfa/libsignal-protocol-go/serialize"
+	"github.com/polymorfa/libsignal-protocol-go/signalerror"
+	"github.com/polymorfa/libsignal-protocol-go/state/record"
+	"github.com/polymorfa/libsignal-protocol-go/state/store"
+	"github.com/polymorfa/libsignal-protocol-go/util/medium"
+	"github.com/polymorfa/libsignal-protocol-go/util/optional"
 )
 
 // NewBuilder constructs a session builder.

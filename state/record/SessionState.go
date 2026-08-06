@@ -1,16 +1,16 @@
 package record
 
 import (
-	"go.mau.fi/libsignal/ecc"
-	"go.mau.fi/libsignal/kdf"
-	"go.mau.fi/libsignal/keys/chain"
-	"go.mau.fi/libsignal/keys/identity"
-	"go.mau.fi/libsignal/keys/message"
-	"go.mau.fi/libsignal/keys/root"
-	"go.mau.fi/libsignal/keys/session"
-	"go.mau.fi/libsignal/logger"
-	"go.mau.fi/libsignal/util/errorhelper"
-	"go.mau.fi/libsignal/util/optional"
+	"github.com/polymorfa/libsignal-protocol-go/ecc"
+	"github.com/polymorfa/libsignal-protocol-go/kdf"
+	"github.com/polymorfa/libsignal-protocol-go/keys/chain"
+	"github.com/polymorfa/libsignal-protocol-go/keys/identity"
+	"github.com/polymorfa/libsignal-protocol-go/keys/message"
+	"github.com/polymorfa/libsignal-protocol-go/keys/root"
+	"github.com/polymorfa/libsignal-protocol-go/keys/session"
+	"github.com/polymorfa/libsignal-protocol-go/logger"
+	"github.com/polymorfa/libsignal-protocol-go/util/errorhelper"
+	"github.com/polymorfa/libsignal-protocol-go/util/optional"
 )
 
 const maxMessageKeys int = 2000

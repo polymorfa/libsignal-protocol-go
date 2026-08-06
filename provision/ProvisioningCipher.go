@@ -8,12 +8,12 @@ import (
 	"errors"
 	"fmt"
 
-	"go.mau.fi/libsignal/cipher"
-	"go.mau.fi/libsignal/ecc"
+	"github.com/polymorfa/libsignal-protocol-go/cipher"
+	"github.com/polymorfa/libsignal-protocol-go/ecc"
 
-	"go.mau.fi/libsignal/kdf"
-	"go.mau.fi/libsignal/keys/root"
-	"go.mau.fi/libsignal/util/bytehelper"
+	"github.com/polymorfa/libsignal-protocol-go/kdf"
+	"github.com/polymorfa/libsignal-protocol-go/keys/root"
+	"github.com/polymorfa/libsignal-protocol-go/util/bytehelper"
 )
 
 type ProvisionMessage struct {

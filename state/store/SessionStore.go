@@ -3,8 +3,8 @@ package store
 import (
 	"context"
 
-	"go.mau.fi/libsignal/protocol"
-	"go.mau.fi/libsignal/state/record"
+	"github.com/polymorfa/libsignal-protocol-go/protocol"
+	"github.com/polymorfa/libsignal-protocol-go/state/record"
 )
 
 // Session store is an interface for the persistent storage of session

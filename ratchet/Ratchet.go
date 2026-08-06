@@ -6,11 +6,11 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 
-	"go.mau.fi/libsignal/ecc"
-	"go.mau.fi/libsignal/kdf"
-	"go.mau.fi/libsignal/keys/chain"
-	"go.mau.fi/libsignal/keys/root"
-	"go.mau.fi/libsignal/keys/session"
+	"github.com/polymorfa/libsignal-protocol-go/ecc"
+	"github.com/polymorfa/libsignal-protocol-go/kdf"
+	"github.com/polymorfa/libsignal-protocol-go/keys/chain"
+	"github.com/polymorfa/libsignal-protocol-go/keys/root"
+	"github.com/polymorfa/libsignal-protocol-go/keys/session"
 )
 
 var b64 = base64.StdEncoding.EncodeToString

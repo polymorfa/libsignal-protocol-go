@@ -3,7 +3,7 @@ package store
 import (
 	"context"
 
-	"go.mau.fi/libsignal/keys/message"
+	"github.com/polymorfa/libsignal-protocol-go/keys/message"
 )
 
 // MessageKey store is an interface describing the optional local storage

@@ -4,12 +4,12 @@ import (
 	"context"
 	"testing"
 
-	"go.mau.fi/libsignal/groups"
-	"go.mau.fi/libsignal/keys/prekey"
-	"go.mau.fi/libsignal/logger"
-	"go.mau.fi/libsignal/protocol"
-	"go.mau.fi/libsignal/serialize"
-	"go.mau.fi/libsignal/session"
+	"github.com/polymorfa/libsignal-protocol-go/groups"
+	"github.com/polymorfa/libsignal-protocol-go/keys/prekey"
+	"github.com/polymorfa/libsignal-protocol-go/logger"
+	"github.com/polymorfa/libsignal-protocol-go/protocol"
+	"github.com/polymorfa/libsignal-protocol-go/serialize"
+	"github.com/polymorfa/libsignal-protocol-go/session"
 )
 
 // TestGroupSessionBuilder checks building of a group session.

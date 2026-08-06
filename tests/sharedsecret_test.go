@@ -4,9 +4,9 @@ import (
 	"encoding/base64"
 	"testing"
 
-	"go.mau.fi/libsignal/ecc"
-	"go.mau.fi/libsignal/kdf"
-	"go.mau.fi/libsignal/logger"
+	"github.com/polymorfa/libsignal-protocol-go/ecc"
+	"github.com/polymorfa/libsignal-protocol-go/kdf"
+	"github.com/polymorfa/libsignal-protocol-go/logger"
 )
 
 // TestSharedSecret tests the key derivation function's ability to

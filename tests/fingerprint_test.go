@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"go.mau.fi/libsignal/fingerprint"
+	"github.com/polymorfa/libsignal-protocol-go/fingerprint"
 )
 
 // TestFingerprint will test printing key fingerprints.

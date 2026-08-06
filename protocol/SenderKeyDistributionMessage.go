@@ -3,8 +3,8 @@ package protocol
 import (
 	"fmt"
 
-	"go.mau.fi/libsignal/ecc"
-	"go.mau.fi/libsignal/signalerror"
+	"github.com/polymorfa/libsignal-protocol-go/ecc"
+	"github.com/polymorfa/libsignal-protocol-go/signalerror"
 )
 
 // SenderKeyDistributionMessageSerializer is an interface for serializing and deserializing
