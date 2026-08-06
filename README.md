@@ -25,7 +25,7 @@ Installation
 
 Install the Signal library using the "go get" command:
 
-    go get github.com/RadicalApp/libsignal-protocol-go/...
+    go get github.com/polymorfa/libsignal-protocol-go/...
 
 
 Usage
