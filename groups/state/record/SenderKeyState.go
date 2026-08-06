@@ -1,9 +1,9 @@
 package record
 
 import (
-	"go.mau.fi/libsignal/ecc"
-	"go.mau.fi/libsignal/groups/ratchet"
-	"go.mau.fi/libsignal/util/bytehelper"
+	"github.com/polymorfa/libsignal-protocol-go/ecc"
+	"github.com/polymorfa/libsignal-protocol-go/groups/ratchet"
+	"github.com/polymorfa/libsignal-protocol-go/util/bytehelper"
 )
 
 const maxMessageKeys = 2000

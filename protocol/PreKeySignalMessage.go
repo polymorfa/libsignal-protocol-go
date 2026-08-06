@@ -3,10 +3,10 @@ package protocol
 import (
 	"fmt"
 
-	"go.mau.fi/libsignal/ecc"
-	"go.mau.fi/libsignal/keys/identity"
-	"go.mau.fi/libsignal/signalerror"
-	"go.mau.fi/libsignal/util/optional"
+	"github.com/polymorfa/libsignal-protocol-go/ecc"
+	"github.com/polymorfa/libsignal-protocol-go/keys/identity"
+	"github.com/polymorfa/libsignal-protocol-go/signalerror"
+	"github.com/polymorfa/libsignal-protocol-go/util/optional"
 )
 
 // PreKeySignalMessageSerializer is an interface for serializing and deserializing

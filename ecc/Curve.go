@@ -8,7 +8,7 @@ import (
 
 	"golang.org/x/crypto/curve25519"
 
-	"go.mau.fi/libsignal/logger"
+	"github.com/polymorfa/libsignal-protocol-go/logger"
 )
 
 // DjbType is the Diffie-Hellman curve type (curve25519) created by D. J. Bernstein.

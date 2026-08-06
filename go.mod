@@ -1,4 +1,4 @@
-module go.mau.fi/libsignal
+module github.com/polymorfa/libsignal-protocol-go
 
 go 1.25.0
 

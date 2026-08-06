@@ -58,7 +58,12 @@ func getCaller() string {
 
 // Debug prints debug level logs.
 func Debug(msg ...interface{}) {
-	ensureLogger()
+	if Logger == nil {
+		return
+	}
+	if _, ok := Logger.(*defaultLogger); ok {
+		return
+	}
 	Logger.Debug(getCaller(), toString(msg...))
 }
 

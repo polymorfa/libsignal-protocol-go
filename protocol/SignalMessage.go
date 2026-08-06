@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"strconv"
 
-	"go.mau.fi/libsignal/ecc"
-	"go.mau.fi/libsignal/keys/identity"
-	"go.mau.fi/libsignal/logger"
-	"go.mau.fi/libsignal/signalerror"
-	"go.mau.fi/libsignal/util/bytehelper"
+	"github.com/polymorfa/libsignal-protocol-go/ecc"
+	"github.com/polymorfa/libsignal-protocol-go/keys/identity"
+	"github.com/polymorfa/libsignal-protocol-go/logger"
+	"github.com/polymorfa/libsignal-protocol-go/signalerror"
+	"github.com/polymorfa/libsignal-protocol-go/util/bytehelper"
 )
 
 const MacLength int = 8

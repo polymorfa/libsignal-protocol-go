@@ -3,8 +3,8 @@ package store
 import (
 	"context"
 
-	"go.mau.fi/libsignal/groups/state/record"
-	"go.mau.fi/libsignal/protocol"
+	"github.com/polymorfa/libsignal-protocol-go/groups/state/record"
+	"github.com/polymorfa/libsignal-protocol-go/protocol"
 )
 
 type SenderKey interface {

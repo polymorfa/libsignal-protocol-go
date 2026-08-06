@@ -1,7 +1,7 @@
 package fingerprint
 
 import (
-	"go.mau.fi/libsignal/keys/identity"
+	"github.com/polymorfa/libsignal-protocol-go/keys/identity"
 )
 
 // FingerprintGenerator is an interface for fingerprint generators.

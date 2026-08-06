@@ -3,7 +3,7 @@ package store
 import (
 	"context"
 
-	"go.mau.fi/libsignal/state/record"
+	"github.com/polymorfa/libsignal-protocol-go/state/record"
 )
 
 // PreKey store is an interface describing the local storage

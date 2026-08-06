@@ -5,8 +5,8 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 
-	"go.mau.fi/libsignal/kdf"
-	"go.mau.fi/libsignal/keys/message"
+	"github.com/polymorfa/libsignal-protocol-go/kdf"
+	"github.com/polymorfa/libsignal-protocol-go/keys/message"
 )
 
 var messageKeySeed = []byte{0x01}

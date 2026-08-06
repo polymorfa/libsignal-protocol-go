@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"go.mau.fi/libsignal/util/keyhelper"
+	"github.com/polymorfa/libsignal-protocol-go/util/keyhelper"
 )
 
 func TestRegistrationID(t *testing.T) {

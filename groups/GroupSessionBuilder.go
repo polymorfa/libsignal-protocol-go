@@ -11,11 +11,11 @@ package groups
 import (
 	"context"
 
-	"go.mau.fi/libsignal/groups/state/record"
-	"go.mau.fi/libsignal/groups/state/store"
-	"go.mau.fi/libsignal/protocol"
-	"go.mau.fi/libsignal/serialize"
-	"go.mau.fi/libsignal/util/keyhelper"
+	"github.com/polymorfa/libsignal-protocol-go/groups/state/record"
+	"github.com/polymorfa/libsignal-protocol-go/groups/state/store"
+	"github.com/polymorfa/libsignal-protocol-go/protocol"
+	"github.com/polymorfa/libsignal-protocol-go/serialize"
+	"github.com/polymorfa/libsignal-protocol-go/util/keyhelper"
 )
 
 // NewGroupSessionBuilder will return a new group session builder.

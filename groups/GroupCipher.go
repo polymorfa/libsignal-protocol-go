@@ -4,13 +4,13 @@ import (
 	"context"
 	"fmt"
 
-	"go.mau.fi/libsignal/cipher"
-	"go.mau.fi/libsignal/ecc"
-	"go.mau.fi/libsignal/groups/ratchet"
-	"go.mau.fi/libsignal/groups/state/record"
-	"go.mau.fi/libsignal/groups/state/store"
-	"go.mau.fi/libsignal/protocol"
-	"go.mau.fi/libsignal/signalerror"
+	"github.com/polymorfa/libsignal-protocol-go/cipher"
+	"github.com/polymorfa/libsignal-protocol-go/ecc"
+	"github.com/polymorfa/libsignal-protocol-go/groups/ratchet"
+	"github.com/polymorfa/libsignal-protocol-go/groups/state/record"
+	"github.com/polymorfa/libsignal-protocol-go/groups/state/store"
+	"github.com/polymorfa/libsignal-protocol-go/protocol"
+	"github.com/polymorfa/libsignal-protocol-go/signalerror"
 )
 
 // NewGroupCipher will return a new group message cipher that can be used for

@@ -3,8 +3,8 @@ package store
 import (
 	"context"
 
-	"go.mau.fi/libsignal/keys/identity"
-	"go.mau.fi/libsignal/protocol"
+	"github.com/polymorfa/libsignal-protocol-go/keys/identity"
+	"github.com/polymorfa/libsignal-protocol-go/protocol"
 )
 
 // IdentityKey provides an interface to identity information.

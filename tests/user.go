@@ -3,13 +3,13 @@ package tests
 import (
 	"context"
 
-	"go.mau.fi/libsignal/groups"
-	"go.mau.fi/libsignal/keys/identity"
-	"go.mau.fi/libsignal/protocol"
-	"go.mau.fi/libsignal/serialize"
-	"go.mau.fi/libsignal/session"
-	"go.mau.fi/libsignal/state/record"
-	"go.mau.fi/libsignal/util/keyhelper"
+	"github.com/polymorfa/libsignal-protocol-go/groups"
+	"github.com/polymorfa/libsignal-protocol-go/keys/identity"
+	"github.com/polymorfa/libsignal-protocol-go/protocol"
+	"github.com/polymorfa/libsignal-protocol-go/serialize"
+	"github.com/polymorfa/libsignal-protocol-go/session"
+	"github.com/polymorfa/libsignal-protocol-go/state/record"
+	"github.com/polymorfa/libsignal-protocol-go/util/keyhelper"
 )
 
 // user is a structure for a signal user.
