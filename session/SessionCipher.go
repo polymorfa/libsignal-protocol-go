@@ -301,7 +301,10 @@ func (d *Cipher) DecryptWithState(ctx context.Context, sessionState *record.Stat
 		return nil, nil, signalerror.ErrUninitializedSession
 	}
 
-	if ciphertextMessage.MessageVersion() != sessionState.Version() {
+	// WA Web accepts versions 3 and 4 on any session (WASignalCipher readContent)
+	// and frames a v4 session's messages as v3 when its PQ gate is off. The MAC
+	// covers the received version byte, so it cannot be altered in transit.
+	if v := ciphertextMessage.MessageVersion(); v < protocol.CurrentVersion || v > protocol.PQXDHVersion || sessionState.Version() < protocol.CurrentVersion {
 		logger.Error("Unable to decrypt message with state: ", signalerror.ErrWrongMessageVersion)
 		return nil, nil, signalerror.ErrWrongMessageVersion
 	}
