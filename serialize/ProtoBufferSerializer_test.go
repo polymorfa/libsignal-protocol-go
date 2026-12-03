@@ -8,8 +8,8 @@ import (
 	"google.golang.org/protobuf/encoding/protowire"
 	"google.golang.org/protobuf/proto"
 
-	"go.mau.fi/libsignal/protocol"
-	"go.mau.fi/libsignal/util/keyhelper"
+	"github.com/polymorfa/libsignal-protocol-go/protocol"
+	"github.com/polymorfa/libsignal-protocol-go/util/keyhelper"
 )
 
 func TestSignalMessageMacCoversUnknownFields(t *testing.T) {

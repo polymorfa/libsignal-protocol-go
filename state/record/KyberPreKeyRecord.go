@@ -4,8 +4,8 @@ import (
 	"crypto/mlkem"
 	"fmt"
 
-	"go.mau.fi/libsignal/ecc"
-	"go.mau.fi/libsignal/keys/identity"
+	"github.com/polymorfa/libsignal-protocol-go/ecc"
+	"github.com/polymorfa/libsignal-protocol-go/keys/identity"
 )
 
 type KyberPreKey struct {
