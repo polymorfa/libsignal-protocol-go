@@ -8,10 +8,11 @@ var (
 )
 
 var (
-	ErrUntrustedIdentity = errors.New("untrusted identity")
-	ErrNoSignedPreKey    = errors.New("no signed prekey found in bundle")
-	ErrInvalidSignature  = errors.New("invalid signature on device key")
-	ErrNoOneTimeKeyFound = errors.New("prekey store didn't return one-time key")
+	ErrUntrustedIdentity   = errors.New("untrusted identity")
+	ErrNoSignedPreKey      = errors.New("no signed prekey found in bundle")
+	ErrInvalidSignature    = errors.New("invalid signature on device key")
+	ErrNoOneTimeKeyFound   = errors.New("prekey store didn't return one-time key")
+	ErrBaseKeyNotCanonical = errors.New("prekey message base key is not a canonical curve25519 point")
 )
 
 var (
