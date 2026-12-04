@@ -111,8 +111,10 @@ type SignalMessageStructure struct {
 	Mac             []byte
 	// MacInput is the received version byte and protobuf, exactly as covered
 	// by the sender's MAC. Re-serializing the known fields would drop fields
-	// this library doesn't know about and break MAC verification.
-	MacInput []byte
+	// this library doesn't know about and break MAC verification. Only the
+	// protobuf deserializer sets it; it is never read from or written to JSON,
+	// so a JSON message cannot supply the bytes its own MAC is checked over.
+	MacInput []byte `json:"-"`
 }
 
 // SignalMessage is a cipher message that contains a message encrypted

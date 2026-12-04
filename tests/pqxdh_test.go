@@ -22,8 +22,9 @@ import (
 
 // InMemoryKyberPreKey implements store.KyberPreKey. Last-resort keys survive use.
 type InMemoryKyberPreKey struct {
-	keys map[uint32]*record.KyberPreKey
-	used []uint32
+	keys     map[uint32]*record.KyberPreKey
+	used     []uint32
+	markFail error
 }
 
 func NewInMemoryKyberPreKey() *InMemoryKyberPreKey {
@@ -35,6 +36,9 @@ func (i *InMemoryKyberPreKey) LoadKyberPreKey(_ context.Context, id uint32) (*re
 }
 
 func (i *InMemoryKyberPreKey) MarkKyberPreKeyUsed(_ context.Context, id uint32) error {
+	if i.markFail != nil {
+		return i.markFail
+	}
 	i.used = append(i.used, id)
 	if key := i.keys[id]; key != nil && !key.LastResort {
 		delete(i.keys, id)
@@ -553,5 +557,82 @@ func TestKyberPreKeyIDLimit(t *testing.T) {
 	}
 	if _, err := record.GenerateKyberPreKey(record.KyberPreKeyIDLimit, u.identityKeyPair, 0, false); !errors.Is(err, record.ErrKyberPreKeyIDOutOfRange) {
 		t.Fatalf("got %v, want ErrKyberPreKeyIDOutOfRange", err)
+	}
+}
+
+// A second prekey message for an established PQXDH session can arrive framed
+// as v3 when the sender's PQ gate turns off before Bob replies. Bob matches the
+// session by base key, as WASignalCipher.findMatchingSession does, instead of
+// reloading the one-time prekey the first message consumed.
+func TestPQXDHPreKeyMessageMatchesSessionAcrossFraming(t *testing.T) {
+	ctx := context.Background()
+	serializer := newSerializer()
+	alice := newUser("alice", 1, serializer)
+	bob, bobKyber, bobKey := newKyberUser(t, "bob", serializer)
+	alice.buildSession(bob.address, serializer)
+	bob.buildSession(alice.address, serializer)
+	bob.sessionBuilder.SetKyberPreKeyStore(bobKyber)
+	if err := alice.sessionBuilder.ProcessBundle(ctx, pqBundle(t, bob, bobKey)); err != nil {
+		t.Fatal(err)
+	}
+	aliceCipher := session.NewCipher(alice.sessionBuilder, bob.address)
+	bobCipher := session.NewCipher(bob.sessionBuilder, alice.address)
+	decrypt := func(msg protocol.CiphertextMessage, want string) {
+		t.Helper()
+		pk, err := protocol.NewPreKeySignalMessageFromBytes(msg.Serialize(), serializer.PreKeySignalMessage, serializer.SignalMessage)
+		if err != nil {
+			t.Fatal(err)
+		}
+		plain, err := bobCipher.DecryptMessage(ctx, pk)
+		if err != nil || string(plain) != want {
+			t.Fatalf("decrypt %q: %q %v", want, plain, err)
+		}
+	}
+	first, err := aliceCipher.Encrypt(ctx, []byte("first"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	decrypt(first, "first")
+
+	rec, _ := alice.sessionStore.LoadSession(ctx, bob.address)
+	rec.SessionState().SetVersion(protocol.CurrentVersion)
+	second, err := aliceCipher.Encrypt(ctx, []byte("second"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if second.Type() != protocol.PREKEY_TYPE || second.Serialize()[0] != 0x33 {
+		t.Fatalf("second message type %d version %#x", second.Type(), second.Serialize()[0])
+	}
+	decrypt(second, "second")
+}
+
+// When the Kyber prekey cannot be marked as used, the session is already
+// stored, so the message is still delivered rather than lost.
+func TestKyberMarkFailureStillDeliversMessage(t *testing.T) {
+	ctx := context.Background()
+	serializer := newSerializer()
+	alice := newUser("alice", 1, serializer)
+	bob, bobKyber, bobKey := newKyberUser(t, "bob", serializer)
+	alice.buildSession(bob.address, serializer)
+	bob.buildSession(alice.address, serializer)
+	bob.sessionBuilder.SetKyberPreKeyStore(bobKyber)
+	bobKyber.markFail = errors.New("store unavailable")
+	if err := alice.sessionBuilder.ProcessBundle(ctx, pqBundle(t, bob, bobKey)); err != nil {
+		t.Fatal(err)
+	}
+	msg, err := session.NewCipher(alice.sessionBuilder, bob.address).Encrypt(ctx, []byte("hi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pk, err := protocol.NewPreKeySignalMessageFromBytes(msg.Serialize(), serializer.PreKeySignalMessage, serializer.SignalMessage)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plain, err := session.NewCipher(bob.sessionBuilder, alice.address).DecryptMessage(ctx, pk)
+	if err != nil || string(plain) != "hi" {
+		t.Fatalf("decrypt: %q %v", plain, err)
+	}
+	if _, ok := bobKyber.keys[bobKey.ID]; !ok {
+		t.Fatal("Kyber prekey removed although marking failed")
 	}
 }

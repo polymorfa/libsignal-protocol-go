@@ -120,11 +120,13 @@ func (b *Builder) processV3(ctx context.Context, sessionRecord *record.Session,
 	message *protocol.PreKeySignalMessage) (unsignedPreKeyID, usedKyberPreKeyID *optional.Uint32, err error) {
 
 	logger.Debug("Processing message with PreKeyID: ", message.PreKeyID())
-	// Check to see if we've already set up a session for this V3 message.
-	sessionExists := sessionRecord.HasSessionState(
-		message.MessageVersion(),
-		message.BaseKey().Serialize(),
-	)
+	// Check to see if we've already set up a session for this message. Match
+	// on the base key alone, as WASignalCipher.findMatchingSession does: a
+	// PQXDH session is stored as version 4, but WA Web frames its prekey
+	// messages as v3 while its PQ gate is off.
+	baseKey := message.BaseKey().Serialize()
+	sessionExists := sessionRecord.HasSessionState(protocol.CurrentVersion, baseKey) ||
+		sessionRecord.HasSessionState(protocol.PQXDHVersion, baseKey)
 	if sessionExists {
 		logger.Debug("We've already setup a session for this V3 message, letting bundled message fall through...")
 		return optional.NewEmptyUint32(), optional.NewEmptyUint32(), nil

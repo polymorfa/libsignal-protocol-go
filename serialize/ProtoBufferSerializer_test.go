@@ -3,6 +3,7 @@ package serialize
 import (
 	"crypto/hmac"
 	"crypto/sha256"
+	"strings"
 	"testing"
 
 	"google.golang.org/protobuf/encoding/protowire"
@@ -47,5 +48,23 @@ func TestSignalMessageMacCoversUnknownFields(t *testing.T) {
 	}
 	if err = msg.VerifyMac(3, sender.PublicKey(), receiver.PublicKey(), macKey); err != nil {
 		t.Fatalf("MAC over message with unknown field didn't verify: %v", err)
+	}
+}
+
+// A JSON-serialized message must not carry the bytes its MAC is checked over:
+// otherwise a forged message could pair an altered ciphertext with the
+// original MAC input.
+func TestJSONSignalMessageIgnoresMacInput(t *testing.T) {
+	j := &JSONSignalMessageSerializer{}
+	out := j.Serialize(&protocol.SignalMessageStructure{CipherText: []byte{1}, MacInput: []byte("covered")})
+	if strings.Contains(string(out), "MacInput") {
+		t.Fatalf("MacInput serialized: %s", out)
+	}
+	in, err := j.Deserialize([]byte(`{"CipherText":"AQ==","MacInput":"Y292ZXJlZA=="}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(in.MacInput) != 0 {
+		t.Fatal("MacInput read from JSON")
 	}
 }

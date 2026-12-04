@@ -233,8 +233,13 @@ func (d *Cipher) DecryptMessageReturnKey(ctx context.Context, ciphertextMessage 
 		}
 	}
 	if !usedKyberPreKeyID.IsEmpty {
+		// The session is already stored with its receiving chain advanced, so
+		// returning an error here would lose the plaintext for good: a retry
+		// of the same message fails with an old counter. A Kyber prekey that
+		// stays unmarked only weakens forward secrecy for later senders, so
+		// log it and deliver the message.
 		if err := d.builder.kyberPreKeyStore.MarkKyberPreKeyUsed(ctx, usedKyberPreKeyID.Value); err != nil {
-			return nil, nil, err
+			logger.Error("Failed to mark Kyber prekey ", usedKyberPreKeyID.Value, " as used: ", err)
 		}
 	}
 	return plaintext, keys, nil
