@@ -2,6 +2,7 @@ package record
 
 import (
 	"crypto/mlkem"
+	"errors"
 	"fmt"
 
 	"github.com/polymorfa/libsignal-protocol-go/ecc"
@@ -16,7 +17,17 @@ type KyberPreKey struct {
 	LastResort bool
 }
 
+// KyberPreKeyIDLimit bounds Kyber prekey IDs, which travel as 3 bytes:
+// WASignalPQKeys refuses IDs outside [0, 2^24-1).
+const KyberPreKeyIDLimit = 1<<24 - 1
+
+// ErrKyberPreKeyIDOutOfRange is returned for an ID at or above KyberPreKeyIDLimit.
+var ErrKyberPreKeyIDOutOfRange = errors.New("kyber prekey ID out of range")
+
 func GenerateKyberPreKey(id uint32, identityKey *identity.KeyPair, timestamp int64, lastResort bool) (*KyberPreKey, error) {
+	if id >= KyberPreKeyIDLimit {
+		return nil, fmt.Errorf("%w: %d", ErrKyberPreKeyIDOutOfRange, id)
+	}
 	dk, err := mlkem.GenerateKey1024()
 	if err != nil {
 		return nil, err

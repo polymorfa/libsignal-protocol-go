@@ -496,3 +496,62 @@ func TestDecryptAcceptsEitherSupportedVersionByte(t *testing.T) {
 		t.Fatalf("v3-framed message on a v4 session: %q %v", plain, err)
 	}
 }
+
+// A prekey message whose base key is a low-order point is refused before any
+// session state or one-time key is touched, as WASignalCipher does.
+func TestPreKeyMessageRejectsNonCanonicalBaseKey(t *testing.T) {
+	ctx := context.Background()
+	serializer := newSerializer()
+	alice := newUser("alice", 1, serializer)
+	bob, bobKyber, bobKey := newKyberUser(t, "bob", serializer)
+	alice.buildSession(bob.address, serializer)
+	bob.buildSession(alice.address, serializer)
+	bob.sessionBuilder.SetKyberPreKeyStore(bobKyber)
+	if err := alice.sessionBuilder.ProcessBundle(ctx, pqBundle(t, bob, bobKey)); err != nil {
+		t.Fatal(err)
+	}
+	msg, err := session.NewCipher(alice.sessionBuilder, bob.address).Encrypt(ctx, []byte("hi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pk, err := protocol.NewPreKeySignalMessageFromBytes(msg.Serialize(), serializer.PreKeySignalMessage, serializer.SignalMessage)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, u := range map[string][32]byte{"zero": {}, "one": {1}} {
+		t.Run(name, func(t *testing.T) {
+			forged, err := protocol.NewPQPreKeySignalMessage(pk.MessageVersion(), pk.RegistrationID(), pk.PreKeyID(),
+				pk.SignedPreKeyID(), pk.KyberPreKeyID(), pk.KyberCiphertext(), ecc.NewDjbECPublicKey(u),
+				pk.IdentityKey(), pk.WhisperMessage(), serializer.PreKeySignalMessage, serializer.SignalMessage)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = session.NewCipher(bob.sessionBuilder, alice.address).DecryptMessage(ctx, forged)
+			if !errors.Is(err, signalerror.ErrBaseKeyNotCanonical) {
+				t.Fatalf("got %v, want ErrBaseKeyNotCanonical", err)
+			}
+			if len(bobKyber.used) != 0 || len(bobKyber.keys) != 1 {
+				t.Fatal("refused message consumed a Kyber prekey")
+			}
+			rec, _ := bob.sessionStore.LoadSession(ctx, alice.address)
+			if !rec.IsFresh() {
+				t.Fatal("refused message left a session behind")
+			}
+		})
+	}
+	// The untouched message still decrypts afterwards.
+	plain, err := session.NewCipher(bob.sessionBuilder, alice.address).DecryptMessage(ctx, pk)
+	if err != nil || string(plain) != "hi" {
+		t.Fatalf("decrypt: %q %v", plain, err)
+	}
+}
+
+func TestKyberPreKeyIDLimit(t *testing.T) {
+	u := newUser("alice", 1, newSerializer())
+	if _, err := record.GenerateKyberPreKey(record.KyberPreKeyIDLimit-1, u.identityKeyPair, 0, true); err != nil {
+		t.Fatalf("highest ID: %v", err)
+	}
+	if _, err := record.GenerateKyberPreKey(record.KyberPreKeyIDLimit, u.identityKeyPair, 0, false); !errors.Is(err, record.ErrKyberPreKeyIDOutOfRange) {
+		t.Fatalf("got %v, want ErrKyberPreKeyIDOutOfRange", err)
+	}
+}

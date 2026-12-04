@@ -140,6 +140,12 @@ func (b *Builder) processV3(ctx context.Context, sessionRecord *record.Session,
 	}
 	ourSignedPreKey := ourSignedPreKeyRecord.KeyPair()
 
+	// WASignalCipher refuses a base key that is not a canonical, prime-order
+	// Curve25519 point before deriving anything from it.
+	if !ecc.IsCanonicalPublicKey(message.BaseKey().PublicKey()) {
+		return nil, nil, signalerror.ErrBaseKeyNotCanonical
+	}
+
 	// Build the parameters of the session.
 	parameters := ratchet.NewEmptyReceiverParameters()
 	parameters.SetTheirBaseKey(message.BaseKey())
