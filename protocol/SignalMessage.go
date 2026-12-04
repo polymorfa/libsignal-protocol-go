@@ -4,7 +4,6 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"fmt"
-	"strconv"
 
 	"github.com/polymorfa/libsignal-protocol-go/ecc"
 	"github.com/polymorfa/libsignal-protocol-go/keys/identity"
@@ -44,7 +43,7 @@ func NewSignalMessageFromStruct(structure *SignalMessageStructure, serializer Si
 	}
 
 	// Throw an error if the given message structure is a future version.
-	if structure.Version > CurrentVersion {
+	if structure.Version > PQXDHVersion {
 		return nil, fmt.Errorf("%w %d (normal message)", signalerror.ErrUnknownMessageVersion, structure.Version)
 	}
 
@@ -71,7 +70,7 @@ func NewSignalMessage(messageVersion int, counter, previousCounter uint32, macKe
 	senderRatchetKey ecc.ECPublicKeyable, ciphertext []byte, senderIdentityKey,
 	receiverIdentityKey *identity.Key, serializer SignalMessageSerializer) (*SignalMessage, error) {
 
-	version := []byte(strconv.Itoa(messageVersion))
+	version := []byte{versionByte(messageVersion)}
 	// Build the signal message structure with the given data.
 	structure := &SignalMessageStructure{
 		Counter:         counter,
@@ -110,6 +109,12 @@ type SignalMessageStructure struct {
 	CipherText      []byte
 	Version         int
 	Mac             []byte
+	// MacInput is the received version byte and protobuf, exactly as covered
+	// by the sender's MAC. Re-serializing the known fields would drop fields
+	// this library doesn't know about and break MAC verification. Only the
+	// protobuf deserializer sets it; it is never read from or written to JSON,
+	// so a JSON message cannot supply the bytes its own MAC is checked over.
+	MacInput []byte `json:"-"`
 }
 
 // SignalMessage is a cipher message that contains a message encrypted
@@ -150,15 +155,18 @@ func (s *SignalMessage) VerifyMac(messageVersion int, senderIdentityKey,
 
 	// Create a copy of the message without the mac. We'll use this to calculate
 	// the message authentication code.
-	structure := s.structure
-	signalMessage, err := NewSignalMessageFromStruct(&structure, s.serializer)
-	if err != nil {
-		return err
+	serialized := s.structure.MacInput
+	if len(serialized) == 0 {
+		structure := s.structure
+		signalMessage, err := NewSignalMessageFromStruct(&structure, s.serializer)
+		if err != nil {
+			return err
+		}
+		signalMessage.structure.Mac = nil
+		signalMessage.structure.Version = 0
+		version := []byte{versionByte(s.MessageVersion())}
+		serialized = append(version, signalMessage.Serialize()...)
 	}
-	signalMessage.structure.Mac = nil
-	signalMessage.structure.Version = 0
-	version := []byte(strconv.Itoa(s.MessageVersion()))
-	serialized := append(version, signalMessage.Serialize()...)
 
 	// Calculate the message authentication code from the serialized structure.
 	ourMac, err := getMac(
@@ -223,4 +231,8 @@ func getMac(messageVersion int, senderIdentityKey, receiverIdentityKey *identity
 	fullMac := mac.Sum(nil)
 
 	return bytehelper.Trim(fullMac, MacLength), nil
+}
+
+func versionByte(version int) byte {
+	return byte(version<<4 | version)
 }

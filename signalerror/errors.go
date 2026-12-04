@@ -12,6 +12,8 @@ var (
 	ErrNoSignedPreKey    = errors.New("no signed prekey found in bundle")
 	ErrInvalidSignature  = errors.New("invalid signature on device key")
 	ErrNoOneTimeKeyFound = errors.New("prekey store didn't return one-time key")
+	// ErrBaseKeyNotCanonical is WA Web's errSignalBaseKeyIsNotCanonical.
+	ErrBaseKeyNotCanonical = errors.New("prekey message base key is not a canonical curve25519 point")
 )
 
 var (

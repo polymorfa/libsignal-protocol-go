@@ -116,11 +116,13 @@ func (d *Cipher) Encrypt(ctx context.Context, plaintext []byte) (protocol.Cipher
 		}
 		localRegistrationID := sessionState.LocalRegistrationID()
 
-		ciphertextMessage, err = protocol.NewPreKeySignalMessage(
+		ciphertextMessage, err = protocol.NewPQPreKeySignalMessage(
 			sessionVersion,
 			localRegistrationID,
 			items.PreKeyID(),
 			items.SignedPreKeyID(),
+			items.KyberPreKeyID(),
+			items.KyberCiphertext(),
 			items.BaseKey(),
 			sessionState.LocalIdentityKey(),
 			ciphertextMessage.(*protocol.SignalMessage),
@@ -213,7 +215,7 @@ func (d *Cipher) DecryptMessageReturnKey(ctx context.Context, ciphertextMessage 
 	if sessionRecord == nil {
 		return nil, nil, fmt.Errorf("LoadSession returned nil")
 	}
-	unsignedPreKeyID, err := d.builder.Process(ctx, sessionRecord, ciphertextMessage)
+	unsignedPreKeyID, usedKyberPreKeyID, err := d.builder.process(ctx, sessionRecord, ciphertextMessage)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -228,6 +230,16 @@ func (d *Cipher) DecryptMessageReturnKey(ctx context.Context, ciphertextMessage 
 	if !unsignedPreKeyID.IsEmpty {
 		if err := d.preKeyStore.RemovePreKey(ctx, unsignedPreKeyID.Value); err != nil {
 			return nil, nil, err
+		}
+	}
+	if !usedKyberPreKeyID.IsEmpty {
+		// The session is already stored with its receiving chain advanced, so
+		// returning an error here would lose the plaintext for good: a retry
+		// of the same message fails with an old counter. A Kyber prekey that
+		// stays unmarked only weakens forward secrecy for later senders, so
+		// log it and deliver the message.
+		if err := d.builder.kyberPreKeyStore.MarkKyberPreKeyUsed(ctx, usedKyberPreKeyID.Value); err != nil {
+			logger.Error("Failed to mark Kyber prekey ", usedKyberPreKeyID.Value, " as used: ", err)
 		}
 	}
 	return plaintext, keys, nil
@@ -294,7 +306,10 @@ func (d *Cipher) DecryptWithState(ctx context.Context, sessionState *record.Stat
 		return nil, nil, signalerror.ErrUninitializedSession
 	}
 
-	if ciphertextMessage.MessageVersion() != sessionState.Version() {
+	// WA Web accepts versions 3 and 4 on any session (WASignalCipher readContent)
+	// and frames a v4 session's messages as v3 when its PQ gate is off. The MAC
+	// covers the received version byte, so it cannot be altered in transit.
+	if v := ciphertextMessage.MessageVersion(); v < protocol.CurrentVersion || v > protocol.PQXDHVersion || sessionState.Version() < protocol.CurrentVersion {
 		logger.Error("Unable to decrypt message with state: ", signalerror.ErrWrongMessageVersion)
 		return nil, nil, signalerror.ErrWrongMessageVersion
 	}
